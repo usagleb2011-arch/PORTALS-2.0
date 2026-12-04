@@ -1,34 +1,828 @@
 <!DOCTYPE html>
-<html lang="ru"><head><meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1"><title>ПОРТАЛ</title>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ПОРТАЛ v4.2</title>
 <style>
- html,body{margin:0;height:100%;background:#000;color:#0ff;font-family:system-ui,sans-serif;overflow:hidden}
- #door{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:18px}
- #ring{width:min(80vmin,600px);height:min(80vmin,600px);border-radius:50%;border:8px solid #0ff;
-   box-shadow:0 0 60px #0ff,inset 0 0 60px #0ff;display:flex;align-items:center;justify-content:center}
- #meet{position:fixed;inset:0;display:none}
- button{background:#0ff;color:#000;border:0;padding:14px 28px;font-size:18px;border-radius:30px;font-weight:700;cursor:pointer}
- input{padding:12px;font-size:16px;border-radius:8px;border:1px solid #0ff;background:#001;color:#0ff;text-align:center}
-</style></head><body>
-<div id="door"><h1>ПОРТАЛ</h1>
- <input id="room" value="portal-moy-gorod-2026">
- <div id="ring"><button id="go">ВОЙТИ</button></div>
- <p>Открой эту же страницу на втором устройстве и введи ТО ЖЕ имя двери.</p>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { height: 100%; background: #000; color: #0ff; font-family: system-ui, sans-serif; overflow: hidden; }
+  html.light { background: #eef4f6; color: #067a8a; }
+  html.light #door { background: radial-gradient(circle at center, #dff6fa 0%, #eef4f6 70%); }
+  html.light input { background: rgba(255,255,255,0.9); color: #067a8a; }
+  html.light .btn-small { background: rgba(0,170,255,0.15); color: #067a8a; }
+  html.light .btn-small.active { background: #00aaff; color: #fff; }
+  html.light #stats { background: rgba(255,255,255,0.9); }
+  html.light #controls { background: rgba(255,255,255,0.95); }
+  html.light .modal-content { background: #fff; color: #067a8a; }
+  html.light .notepad { background: rgba(255,255,255,0.6); color: #067a8a; }
+  html.light .tic-tac-toe div { background: rgba(0,170,255,0.08); }
+  html.light .modal-close { color: #067a8a; }
+  html.light .color-option.selected { border-color: #067a8a; }
+  html.light .cell-pick.selected, html.light .cell-pick.active { border-color: #067a8a; background: rgba(0,170,255,0.15); }
+
+  #door { position: fixed; inset: 0; display: flex; align-items: center; justify-content: center; flex-direction: column; gap: 18px; padding: 20px; background: radial-gradient(circle at center, #001a1a 0%, #000 70%); transition: background 0.5s; }
+  #fx { position: fixed; inset: 0; pointer-events: none; z-index: 50; }
+  #ring { position: relative; width: min(75vmin, 500px); height: min(75vmin, 500px); border-radius: 50%;
+    border: 6px solid transparent;
+    background: linear-gradient(#000, #000) padding-box, linear-gradient(135deg, var(--ring-color1, #00ffff), var(--ring-color2, #00ffaa), var(--ring-color3, #00aaff), var(--ring-color1, #00ffff)) border-box;
+    box-shadow: 0 0 80px var(--ring-glow, rgba(0,255,255,0.4)), inset 0 0 80px var(--ring-glow, rgba(0,255,255,0.2));
+    display: flex; align-items: center; justify-content: center;
+    animation: pulse 3s ease-in-out infinite; }
+  @keyframes pulse { 0%,100% { box-shadow: 0 0 80px var(--ring-glow, rgba(0,255,255,0.4)), inset 0 0 80px var(--ring-glow, rgba(0,255,255,0.2)); } 50% { box-shadow: 0 0 120px var(--ring-glow, rgba(0,255,255,0.7)), inset 0 0 100px var(--ring-glow, rgba(0,255,255,0.3)); } }
+  .particle { position: absolute; left: 50%; top: 50%; width: 5px; height: 5px; background: var(--ring-color1, #00ffff); border-radius: 50%; animation: fly 1s ease-out forwards; }
+  @keyframes fly { 0% { transform: translate(-50%,-50%); opacity: 1; } 100% { transform: translate(calc(-50% + var(--tx)), calc(-50% + var(--ty))); opacity: 0; } }
+  h1 { font-size: clamp(26px, 6vw, 44px); letter-spacing: 4px; text-shadow: 0 0 20px var(--ring-color1, #00ffff); }
+  .subtitle { font-size: 13px; opacity: 0.75; text-align: center; max-width: 320px; }
+  input { padding: 14px; font-size: 16px; border-radius: 10px; border: 2px solid var(--ring-color1, #00ffff); background: rgba(0,20,20,0.8); color: var(--ring-color1, #00ffff); text-align: center; width: 100%; max-width: 300px; }
+  button { background: linear-gradient(135deg, var(--ring-color1, #00ffff), var(--ring-color3, #00aaff)); color: #000; border: 0; padding: 14px 32px; font-size: 16px; border-radius: 30px; font-weight: 700; cursor: pointer; }
+  button:hover { transform: scale(1.04); }
+  .modal-close { position: absolute; top: 10px; right: 12px; padding: 0; width: 36px; height: 36px; line-height: 36px; text-align: center; background: none; border: none; color: var(--ring-color1, #00ffff); font-size: 24px; cursor: pointer; }
+  .btn-small { padding: 9px 14px; font-size: 12px; background: rgba(0,255,255,0.15); color: var(--ring-color1, #00ffff); border: 1px solid var(--ring-color1, #00ffff); border-radius: 20px; }
+  .btn-small.active { background: var(--ring-color1, #00ffff); color: #000; }
+  #meet { position: fixed; inset: 0; display: none; flex-direction: column; }
+  #meet iframe { flex: 1; width: 100%; border: 0; }
+  #controls { position: fixed; bottom: 0; left: 0; right: 0; background: rgba(0,0,0,0.92); padding: 10px; display: none; flex-wrap: wrap; gap: 6px; justify-content: center; z-index: 10; border-top: 1px solid var(--ring-color1, #00ffff); max-height: 38vh; overflow-y: auto; }
+  #stats { position: fixed; top: 10px; left: 10px; background: rgba(0,0,0,0.8); padding: 10px 14px; border-radius: 10px; border: 1px solid var(--ring-color1, #00ffff); font-size: 12px; z-index: 10; display: none; }
+  #stats div { margin: 2px 0; }
+  .hug-overlay { position: fixed; inset: 0; background: radial-gradient(circle, rgba(255,100,200,0.6) 0%, transparent 70%); pointer-events: none; opacity: 0; transition: opacity 0.5s; z-index: 5; }
+  .hug-overlay.show { opacity: 1; }
+  .share-link { font-size: 12px; opacity: 0.85; text-align: center; max-width: 92%; background: rgba(0,255,255,0.1); padding: 8px; border-radius: 6px; word-break: break-all; }
+  .modal { position: fixed; inset: 0; background: rgba(0,0,0,0.85); display: none; align-items: center; justify-content: center; z-index: 100; padding: 16px; }
+  .modal.show { display: flex; }
+  .modal-content { background: #001a1a; border: 2px solid var(--ring-color1, #00ffff); border-radius: 15px; padding: 18px; max-width: 460px; width: 100%; max-height: 82vh; overflow-y: auto; position: relative; }
+  .modal h2 { margin-bottom: 12px; font-size: 18px; }
+  .color-picker { display: flex; gap: 12px; justify-content: center; margin: 14px 0; }
+  .color-option { width: 42px; height: 42px; border-radius: 50%; cursor: pointer; border: 3px solid transparent; }
+  .color-option.selected { border-color: #fff; }
+  .grid { display: grid; grid-template-columns: repeat(6, 1fr); gap: 8px; margin: 12px 0; }
+  .grid.two { grid-template-columns: repeat(2, 1fr); }
+  .cell-pick { font-size: 26px; cursor: pointer; padding: 8px; text-align: center; border-radius: 10px; border: 2px solid transparent; }
+  .cell-pick:hover { background: rgba(0,255,255,0.15); }
+  .cell-pick.selected, .cell-pick.active { border-color: var(--ring-color1, #00ffff); background: rgba(0,255,255,0.2); }
+  .tic-tac-toe { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; max-width: 260px; margin: 12px auto; }
+  .tic-tac-toe div { aspect-ratio: 1; background: rgba(0,255,255,0.1); border: 2px solid var(--ring-color1, #00ffff); display: flex; align-items: center; justify-content: center; font-size: 30px; cursor: pointer; border-radius: 6px; }
+  .notepad { width: 100%; min-height: 180px; background: rgba(0,20,20,0.5); border: 1px solid var(--ring-color1, #00ffff); border-radius: 10px; padding: 10px; color: var(--ring-color1, #00ffff); font-size: 14px; resize: vertical; }
+</style>
+</head>
+<body>
+
+<div id="fx"></div>
+<div id="door">
+  <h1>ПОРТАЛ 4.2</h1>
+  <p class="subtitle">Мост между двумя точками пространства</p>
+  <input id="room" placeholder="Имя комнаты (латиницей)">
+  <div id="ring"><button id="go">ВОЙТИ</button></div>
+  <p class="subtitle">Открой ссылку на втором устройстве — и вы встретитесь</p>
+  <div class="share-link" id="shareHint"></div>
 </div>
 <div id="meet"></div>
+<div id="stats">
+  <div>⏱ <span id="timer">00:00</span></div>
+  <div>🤝 Встреч: <span id="meetCount">0</span></div>
+  <div>📊 Всего вместе: <span id="totalTime">0ч 0м</span></div>
+  <div>📶 <span id="mode">Видео</span></div>
+</div>
+<div class="hug-overlay" id="hugOverlay"></div>
+<div id="controls">
+  <button class="btn-small" id="btnScreen">📺 Экран</button>
+  <button class="btn-small" id="btnChat">💬 Чат</button>
+  <button class="btn-small" id="btnHug">🤗 Обнять</button>
+  <button class="btn-small" id="btnAudio">🔇 Только звук</button>
+  <button class="btn-small" id="btnAvatar">🎭 Аватар</button>
+  <button class="btn-small" id="btnColor">🌈 Цвет</button>
+  <button class="btn-small" id="btnBackground">🏖️ Фон</button>
+  <button class="btn-small" id="btnSound">🎵 Звук</button>
+  <button class="btn-small" id="btnGame">🎲 Игра</button>
+  <button class="btn-small" id="btnNotepad">📝 Блокнот</button>
+  <button class="btn-small" id="btnPhoto">📸 Фото</button>
+  <button class="btn-small" id="btnQR">📱 QR</button>
+  <button class="btn-small" id="btnTimer">⏱ Таймер</button>
+  <button class="btn-small" id="btnTheme">🌙 Тема</button>
+  <button class="btn-small" id="btnCopy">🔗 Ссылка</button>
+  <button class="btn-small" id="btnLeave" style="background:#ff4444;color:#fff;border-color:#ff4444;">✕ Выйти</button>
+</div>
+
+<div class="modal" id="colorModal"><div class="modal-content">
+  <button class="modal-close">×</button><h2>🌈 Цвет кольца</h2>
+  <div class="color-picker">
+    <div class="color-option selected" style="background:linear-gradient(135deg,#00ffff,#00aaff)" data-colors="#00ffff,#00ffaa,#00aaff"></div>
+    <div class="color-option" style="background:linear-gradient(135deg,#ff00ff,#aa00ff)" data-colors="#ff00ff,#ff00aa,#aa00ff"></div>
+    <div class="color-option" style="background:linear-gradient(135deg,#00ff66,#00aa66)" data-colors="#00ff66,#00ffaa,#00aa66"></div>
+    <div class="color-option" style="background:linear-gradient(135deg,#ff4400,#ff8800)" data-colors="#ff4400,#ff6600,#ff8800"></div>
+    <div class="color-option" style="background:linear-gradient(135deg,#ffd700,#ffaa00)" data-colors="#ffd700,#ffaa00,#ff8800"></div>
+  </div>
+</div></div>
+<div class="modal" id="avatarModal"><div class="modal-content">
+  <button class="modal-close">×</button><h2>🎭 Аватар (вместо камеры)</h2>
+  <div class="grid" id="avatarGrid"></div>
+</div></div>
+<div class="modal" id="backgroundModal"><div class="modal-content">
+  <button class="modal-close">×</button><h2>🏖️ Локация</h2>
+  <div class="grid two" id="bgGrid">
+    <div class="cell-pick selected" data-bg="space">🌌 Космос</div>
+    <div class="cell-pick" data-bg="beach">🏖️ Пляж</div>
+    <div class="cell-pick" data-bg="forest">🌲 Лес</div>
+    <div class="cell-pick" data-bg="city">🌃 Город</div>
+    <div class="cell-pick" data-bg="cafe">☕ Кафе</div>
+  </div>
+</div></div>
+<div class="modal" id="soundModal"><div class="modal-content">
+  <button class="modal-close">×</button><h2>🎵 Фоновые звуки</h2>
+  <div class="grid two" id="soundGrid">
+    <div class="cell-pick" data-sound="rain">🌧️ Дождь</div>
+    <div class="cell-pick" data-sound="space">🌌 Космос</div>
+    <div class="cell-pick" data-sound="fire">🔥 Костёр</div>
+    <div class="cell-pick" data-sound="cafe">☕ Кафе</div>
+  </div>
+</div></div>
+<div class="modal" id="gameModal"><div class="modal-content">
+  <button class="modal-close">×</button><h2>🎲 Крестики-нолики</h2>
+  <p style="text-align:center;font-size:12px;opacity:.8;margin:8px 0">Ты — ❌, компьютер — ⭕ (игра вдвоём появится с сервером)</p>
+  <div class="tic-tac-toe" id="ticTacToe"></div>
+  <p style="text-align:center" id="gameStatus">Твой ход</p>
+  <button class="btn-small" id="btnResetGame" style="display:block;margin:10px auto">🔄 Новая игра</button>
+</div></div>
+<div class="modal" id="notepadModal"><div class="modal-content">
+  <button class="modal-close">×</button><h2>📝 Блокнот</h2>
+  <p style="font-size:12px;opacity:.8;margin-bottom:8px">Автосохранение. Копируй и отправляй брату в чат портала</p>
+  <textarea class="notepad" id="notepad" placeholder="Напиши что-нибудь..."></textarea>
+  <button class="btn-small" id="btnCopyNote" style="display:block;margin:10px auto">📋 Копировать</button>
+</div></div>
+<div class="modal" id="qrModal"><div class="modal-content">
+  <button class="modal-close">×</button><h2>📱 QR-код</h2>
+  <canvas id="qr-canvas" width="200" height="200" style="display:block;margin:10px auto"></canvas>
+  <p style="text-align:center;font-size:11px;word-break:break-all" id="qr-url"></p>
+</div></div>
+<div class="modal" id="timerModal"><div class="modal-content">
+  <button class="modal-close">×</button><h2>⏱ Таймер сессии</h2>
+  <input type="number" id="timerMinutes" placeholder="Минуты" min="1" max="180" style="width:100%;margin:10px 0">
+  <button class="btn-small" id="btnStartTimer" style="display:block;margin:10px auto">▶️ Запустить</button>
+  <p style="text-align:center" id="timerStatus"></p>
+</div></div>
+
 <script src="https://meet.jit.si/external_api.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/qrcode@1.5.3/build/qrcode.min.js"></script>
 <script>
-document.getElementById('go').onclick = function () {
-  var room = document.getElementById('room').value.trim().replace(/\s+/g,'-');
-  if (!room) { alert('Введи имя двери'); return; }
-  document.getElementById('door').style.display='none';
-  document.getElementById('meet').style.display='block';
-  new JitsiMeetExternalAPI('meet.jit.si', {
-    roomName: room, parentNode: document.getElementById('meet'),
-    width:'100%', height:'100%', userInfo:{displayName:'Portal'},
-    configOverwrite:{ startWithAudioMuted:false, startWithVideoMuted:false,
-      prejoinPageEnabled:false, disableDeepLinking:true,
-      toolbarButtons:['microphone','camera','hangup','fullscreen','tileview'] }
+const State = {
+  api: null,
+  timerInterval: null,
+  sessionTimeout: null,
+  startTime: null,
+  audioBusy: false,
+  entering: false,
+  userLeaving: false,
+  audioCtx: null,
+  currentSound: null,
+  soundSource: null,
+  gameBoard: ['','','','','','','','',''],
+  gameTurn: 'X',
+  gameOver: false,
+  gameTimeout: null
+};
+
+const AVATARS = ['😀','😎','🤖','👻','🦊','🐱','🦄','🐉','👽','🎃','🦁','🐼'];
+const BACKGROUNDS = {
+  space: 'radial-gradient(circle at center, #001a1a 0%, #000 70%)',
+  beach: 'linear-gradient(180deg, #2e9bd6 0%, #7fd4f0 45%, #f2d59b 46%, #d9a95c 100%)',
+  forest: 'linear-gradient(180deg, #7ec8e3 0%, #a8d8a8 40%, #2d6a3f 41%, #14361f 100%)',
+  city: 'linear-gradient(180deg, #0b1026 0%, #2a3b66 55%, #1a1f3a 56%, #05070f 100%)',
+  cafe: 'linear-gradient(180deg, #d7b899 0%, #a67c52 50%, #6b4a2f 100%)'
+};
+
+const lsGet = (k) => { try { return localStorage.getItem(k); } catch (e) { return null; } };
+const lsSet = (k, v) => { try { localStorage.setItem(k, v); } catch (e) {} };
+const lsDel = (k) => { try { localStorage.removeItem(k); } catch (e) {} };
+const statsRead = () => {
+  try { return JSON.parse(lsGet('portal_stats') || '{"meetings":0,"totalSeconds":0}'); }
+  catch (e) { return { meetings: 0, totalSeconds: 0 }; }
+};
+
+(() => {
+  const hint = document.getElementById('shareHint');
+  try {
+    const roomFromUrl = new URLSearchParams(window.location.search).get('room');
+    if (roomFromUrl) {
+      document.getElementById('room').value = roomFromUrl;
+      hint.textContent = '🚪 Комната из ссылки: ' + roomFromUrl + '. Жми ВОЙТИ.';
+    } else {
+      hint.textContent = 'Совет: после входа нажми 🔗 Ссылка — в ней будет имя комнаты, и брат войдёт в один клик.';
+    }
+  } catch (e) { hint.textContent = ''; }
+})();
+
+window.addEventListener('load', () => {
+  const jitsiLoaded = (typeof JitsiMeetExternalAPI !== 'undefined');
+  const goBtn = document.getElementById('go');
+  if (!jitsiLoaded) {
+    goBtn.disabled = true;
+    goBtn.textContent = '⏳ Загрузка...';
+    setTimeout(() => {
+      goBtn.disabled = false;
+      goBtn.textContent = 'ВОЙТИ';
+    }, 2000);
+  }
+  loadPreferences();
+  loadStats();
+  bindModals();
+});
+
+const loadStats = () => {
+  const s = statsRead();
+  document.getElementById('meetCount').textContent = s.meetings;
+  const h = Math.floor(s.totalSeconds / 3600);
+  const m = Math.floor((s.totalSeconds % 3600) / 60);
+  document.getElementById('totalTime').textContent = h + 'ч ' + m + 'м';
+};
+
+const loadPreferences = () => {
+  const c = lsGet('portal_colors');
+  if (c) applyColors(c.split(','));
+  if (lsGet('portal_theme') === 'light') document.documentElement.classList.add('light');
+  const bg = lsGet('portal_background');
+  if (bg && BACKGROUNDS[bg]) {
+    applyBackground(bg, true);
+    document.querySelectorAll('#bgGrid .cell-pick').forEach(o => {
+      o.classList.toggle('selected', o.dataset.bg === bg);
+    });
+  }
+  const note = lsGet('portal_notepad');
+  if (note) document.getElementById('notepad').value = note;
+};
+
+const applyColors = (arr) => {
+  const r = document.documentElement.style;
+  r.setProperty('--ring-color1', arr[0]);
+  r.setProperty('--ring-color2', arr[1]);
+  r.setProperty('--ring-color3', arr[2]);
+  r.setProperty('--ring-glow', arr[0] + '66');
+};
+
+const syncDoorBackground = () => {
+  const door = document.getElementById('door');
+  const bg = lsGet('portal_background');
+  const light = document.documentElement.classList.contains('light');
+  if (light || !bg || bg === 'space') door.style.background = '';
+  else door.style.background = BACKGROUNDS[bg];
+};
+
+const applyBackground = (bg, silent) => {
+  if (bg !== 'space' && document.documentElement.classList.contains('light')) {
+    document.documentElement.classList.remove('light');
+    lsSet('portal_theme', 'dark');
+    if (!silent) alert('🌙 Локации выглядят лучше в тёмной теме — переключил автоматически.');
+  }
+  syncDoorBackground();
+};
+
+const syncVideoUI = (muted) => {
+  const btn = document.getElementById('btnAudio');
+  btn.classList.toggle('active', muted);
+  document.getElementById('mode').textContent =
+    muted ? (lsGet('portal_avatar') ? 'Аватар' : 'Только звук') : 'Видео';
+};
+
+const initAudio = () => {
+  if (!State.audioCtx) {
+    try { State.audioCtx = new (window.AudioContext || window.webkitAudioContext)(); }
+    catch (e) {}
+  }
+  if (State.audioCtx && State.audioCtx.state === 'suspended') State.audioCtx.resume();
+};
+
+const beep = (f1, f2, dur, vol) => {
+  initAudio();
+  if (!State.audioCtx) return;
+  try {
+    const o = State.audioCtx.createOscillator();
+    const g = State.audioCtx.createGain();
+    o.connect(g); g.connect(State.audioCtx.destination);
+    o.frequency.setValueAtTime(f1, State.audioCtx.currentTime);
+    o.frequency.exponentialRampToValueAtTime(f2, State.audioCtx.currentTime + dur * 0.6);
+    g.gain.setValueAtTime(vol, State.audioCtx.currentTime);
+    g.gain.exponentialRampToValueAtTime(0.001, State.audioCtx.currentTime + dur);
+    o.start(); o.stop(State.audioCtx.currentTime + dur);
+  } catch (e) {}
+};
+
+const setVideo = (muted) => {
+  if (!State.api) return;
+  if (typeof State.api.isVideoMuted === 'function') {
+    State.api.isVideoMuted().then(m => {
+      if (!State.api) return;
+      if (m !== muted) State.api.executeCommand('toggleVideo');
+    }).catch(() => {
+      if (!State.api) return;
+      State.api.executeCommand('toggleVideo');
+    });
+  } else {
+    State.api.executeCommand('toggleVideo');
+  }
+};
+
+document.getElementById('go').onclick = () => {
+  if (State.entering) return;
+  State.entering = true;
+
+  const jitsiLoaded = (typeof JitsiMeetExternalAPI !== 'undefined');
+  if (!jitsiLoaded) {
+    alert('Видеосвязь не загрузилась. Обнови страницу (интернет/блокировщик).');
+    State.entering = false;
+    return;
+  }
+
+  const room = document.getElementById('room').value.trim().replace(/[^a-zA-Z0-9_-]/g, '-');
+  if (!room || !/[a-zA-Z0-9]/.test(room)) {
+    alert('Имя комнаты: латинские буквы/цифры, минимум один символ');
+    State.entering = false;
+    return;
+  }
+
+  try { history.replaceState({}, '', location.pathname + '?room=' + room); } catch (e) {}
+
+  spawnParticles();
+  beep(523, 784, 0.4, 0.25);
+
+  document.getElementById('door').style.display = 'none';
+  document.getElementById('meet').style.display = 'flex';
+  document.getElementById('stats').style.display = 'block';
+  document.getElementById('controls').style.display = 'flex';
+
+  const hasAvatar = !!lsGet('portal_avatar');
+  syncVideoUI(hasAvatar);
+
+  const s = statsRead();
+  s.meetings++;
+  lsSet('portal_stats', JSON.stringify(s));
+  document.getElementById('meetCount').textContent = s.meetings;
+
+  try {
+    State.api = new JitsiMeetExternalAPI('meet.jit.si', {
+      roomName: room,
+      parentNode: document.getElementById('meet'),
+      width: '100%',
+      height: '100%',
+      userInfo: { displayName: lsGet('portal_avatar') || 'Portal' },
+      configOverwrite: {
+        startWithAudioMuted: false,
+        startWithVideoMuted: hasAvatar,
+        prejoinPageEnabled: false,
+        disableDeepLinking: true,
+        toolbarButtons: [],
+        hideConferenceSubject: true,
+        hideConferenceTimer: true
+      },
+      interfaceConfigOverwrite: {
+        SHOW_JITSI_WATERMARK: false,
+        SHOW_WATERMARK_FOR_GUESTS: false,
+        SHOW_BRAND_WATERMARK: false,
+        SHOW_POWERED_BY: false,
+        TILE_VIEW_MAX_COLUMNS: 2,
+        DEFAULT_BACKGROUND: '#000'
+      }
+    });
+
+    // ИСПРАВЛЕНИЕ A: не пугать пользователя, если он сам вышел
+    State.api.addEventListener('videoConferenceLeft', () => {
+      if (State.userLeaving) return;
+      alert('📡 Связь потеряна. Проверь интернет и обнови страницу.');
+      document.getElementById('btnLeave').click();
+    });
+  } catch (e) {
+    alert('Не удалось подключиться к видеосвязи. Проверь интернет.');
+    State.entering = false;
+    return;
+  }
+
+  State.startTime = Date.now();
+  State.timerInterval = setInterval(() => {
+    const elapsed = Math.floor((Date.now() - State.startTime) / 1000);
+    const m = Math.floor(elapsed / 60);
+    const sec = elapsed % 60;
+    document.getElementById('timer').textContent =
+      (m < 10 ? '0' + m : m) + ':' + (sec < 10 ? '0' + sec : sec);
+    if (elapsed > 0 && elapsed % 60 === 0) {
+      const st = statsRead();
+      st.totalSeconds += 60;
+      lsSet('portal_stats', JSON.stringify(st));
+      loadStats();
+    }
+  }, 1000);
+};
+
+const spawnParticles = () => {
+  const fx = document.getElementById('fx');
+  for (let i = 0; i < 22; i++) {
+    const p = document.createElement('div');
+    p.className = 'particle';
+    const a = (Math.PI * 2 * i) / 22;
+    const d = 120 + Math.random() * 90;
+    p.style.setProperty('--tx', Math.cos(a) * d + 'px');
+    p.style.setProperty('--ty', Math.sin(a) * d + 'px');
+    fx.appendChild(p);
+    setTimeout(() => p.remove(), 1000);
+  }
+};
+
+document.getElementById('btnScreen').onclick = () => {
+  if (!State.api) return;
+  try { State.api.executeCommand('toggleScreenSharing'); }
+  catch (e) { alert('Демонстрация экрана не поддерживается на этом устройстве (на iPhone — нет).'); }
+};
+
+document.getElementById('btnChat').onclick = () => {
+  if (State.api) State.api.executeCommand('toggleChat');
+};
+
+document.getElementById('btnHug').onclick = () => {
+  const o = document.getElementById('hugOverlay');
+  o.classList.add('show');
+  setTimeout(() => o.classList.remove('show'), 2000);
+  beep(220, 440, 1.2, 0.3);
+  if (navigator.vibrate) {
+    try { navigator.vibrate([200, 100, 200, 100, 400]); } catch (e) {}
+  }
+};
+
+document.getElementById('btnAudio').onclick = () => {
+  if (!State.api || State.audioBusy) return;
+  State.audioBusy = true;
+  if (typeof State.api.isVideoMuted === 'function') {
+    State.api.isVideoMuted().then(m => {
+      State.audioBusy = false;
+      if (!State.api) return;
+      State.api.executeCommand('toggleVideo');
+      syncVideoUI(!m);
+    }).catch(() => {
+      State.audioBusy = false;
+      if (!State.api) return;
+      State.api.executeCommand('toggleVideo');
+      syncVideoUI(false);
+    });
+  } else {
+    State.api.executeCommand('toggleVideo');
+    syncVideoUI(false);
+    State.audioBusy = false;
+  }
+};
+
+document.getElementById('btnColor').onclick = () => openModal('colorModal');
+document.querySelectorAll('.color-option').forEach(el => {
+  el.onclick = () => {
+    document.querySelectorAll('.color-option').forEach(o => o.classList.remove('selected'));
+    el.classList.add('selected');
+    applyColors(el.dataset.colors.split(','));
+    lsSet('portal_colors', el.dataset.colors);
+  };
+});
+
+const buildAvatarGrid = () => {
+  const g = document.getElementById('avatarGrid');
+  g.innerHTML = '';
+  const saved = lsGet('portal_avatar');
+
+  const cam = document.createElement('div');
+  cam.className = 'cell-pick' + (saved ? '' : ' selected');
+  cam.textContent = '🎥';
+  cam.onclick = () => {
+    lsDel('portal_avatar');
+    if (State.api) {
+      try { State.api.executeCommand('displayName', 'Portal'); } catch (e) {}
+      setVideo(false);
+    }
+    syncVideoUI(false);
+    closeModal('avatarModal');
+    alert('Аватар снят. Камера снова включена.');
+  };
+  g.appendChild(cam);
+
+  AVATARS.forEach(a => {
+    const d = document.createElement('div');
+    d.className = 'cell-pick' + (saved === a ? ' selected' : '');
+    d.textContent = a;
+    d.onclick = () => {
+      lsSet('portal_avatar', a);
+      if (State.api) {
+        try { State.api.executeCommand('displayName', a); } catch (e) {}
+        setVideo(true);
+      }
+      syncVideoUI(true);
+      closeModal('avatarModal');
+      alert('Аватар ' + a + ' применён, камера выключена. Снять аватар: клетка 🎥.');
+    };
+    g.appendChild(d);
   });
 };
-</script></body></html>
+document.getElementById('btnAvatar').onclick = () => { buildAvatarGrid(); openModal('avatarModal'); };
+
+document.querySelectorAll('#bgGrid .cell-pick').forEach(el => {
+  el.onclick = () => {
+    document.querySelectorAll('#bgGrid .cell-pick').forEach(o => o.classList.remove('selected'));
+    el.classList.add('selected');
+    applyBackground(el.dataset.bg, false);
+    lsSet('portal_background', el.dataset.bg);
+    closeModal('backgroundModal');
+  };
+});
+document.getElementById('btnBackground').onclick = () => openModal('backgroundModal');
+
+document.querySelectorAll('#soundGrid .cell-pick').forEach(el => {
+  el.onclick = () => toggleSound(el);
+});
+document.getElementById('btnSound').onclick = () => openModal('soundModal');
+
+const toggleSound = (el) => {
+  const sound = el.dataset.sound;
+  if (State.currentSound === sound) {
+    stopSound();
+    el.classList.remove('active');
+    State.currentSound = null;
+    return;
+  }
+  document.querySelectorAll('#soundGrid .cell-pick').forEach(o => o.classList.remove('active'));
+  stopSound();
+  initAudio();
+  if (!State.audioCtx) {
+    el.classList.remove('active');
+    return;
+  }
+  try {
+    const len = 2 * State.audioCtx.sampleRate;
+    const buf = State.audioCtx.createBuffer(1, len, State.audioCtx.sampleRate);
+    const ch = buf.getChannelData(0);
+    for (let i = 0; i < len; i++) ch[i] = Math.random() * 2 - 1;
+    State.soundSource = State.audioCtx.createBufferSource();
+    State.soundSource.buffer = buf;
+    State.soundSource.loop = true;
+    const f = State.audioCtx.createBiquadFilter();
+    f.type = 'lowpass';
+    f.frequency.value = { rain: 800, space: 400, fire: 600, cafe: 1000 }[sound];
+    const g = State.audioCtx.createGain();
+    g.gain.value = 0.07;
+    State.soundSource.connect(f);
+    f.connect(g);
+    g.connect(State.audioCtx.destination);
+    State.soundSource.start();
+    el.classList.add('active');
+    State.currentSound = sound;
+  } catch (e) {
+    el.classList.remove('active');
+  }
+};
+
+const stopSound = () => {
+  if (State.soundSource) {
+    try { State.soundSource.stop(); } catch (e) {}
+    State.soundSource = null;
+  }
+};
+
+document.getElementById('btnGame').onclick = () => {
+  openModal('gameModal');
+  if (!document.querySelectorAll('#ticTacToe div').length || State.gameOver) {
+    initGame();
+  }
+};
+document.getElementById('btnResetGame').onclick = initGame;
+
+const initGame = () => {
+  const b = document.getElementById('ticTacToe');
+  b.innerHTML = '';
+  State.gameBoard = ['','','','','','','','',''];
+  State.gameTurn = 'X';
+  State.gameOver = false;
+  if (State.gameTimeout) clearTimeout(State.gameTimeout);
+  gameMsg('Твой ход');
+  for (let i = 0; i < 9; i++) {
+    const c = document.createElement('div');
+    c.onclick = () => makeMove(i);
+    b.appendChild(c);
+  }
+};
+
+const makeMove = (i) => {
+  if (State.gameOver || State.gameBoard[i] !== '' || State.gameTurn !== 'X') return;
+  State.gameBoard[i] = 'X';
+  renderGame();
+  if (winner('X')) {
+    State.gameOver = true;
+    gameMsg('Ты победил! 🎉 Нажми «Новая игра»');
+    return;
+  }
+  if (State.gameBoard.every(cell => cell !== '')) {
+    State.gameOver = true;
+    gameMsg('Ничья! 🤝 Нажми «Новая игра»');
+    return;
+  }
+  State.gameTurn = 'O';
+  gameMsg('Ход компьютера…');
+  State.gameTimeout = setTimeout(() => {
+    if (!document.getElementById('gameStatus')) return;
+    const empty = State.gameBoard
+      .map((v, idx) => v !== '' ? null : idx)
+      .filter(v => v !== null);
+    if (!empty.length) return;
+    State.gameBoard[empty[Math.floor(Math.random() * empty.length)]] = 'O';
+    renderGame();
+    if (winner('O')) {
+      State.gameOver = true;
+      gameMsg('Компьютер победил 😊 Нажми «Новая игра»');
+      return;
+    }
+    if (State.gameBoard.every(cell => cell !== '')) {
+      State.gameOver = true;
+      gameMsg('Ничья! 🤝 Нажми «Новая игра»');
+      return;
+    }
+    State.gameTurn = 'X';
+    gameMsg('Твой ход');
+  }, 400);
+};
+
+const renderGame = () => {
+  const statusEl = document.getElementById('gameStatus');
+  const cells = document.querySelectorAll('#ticTacToe div');
+  if (!statusEl || !cells.length) return;
+  for (let i = 0; i < 9; i++) {
+    cells[i].textContent = State.gameBoard[i] === 'X' ? '❌' : State.gameBoard[i] === 'O' ? '⭕' : '';
+  }
+};
+
+const winner = (p) => {
+  const w = [[0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],[2,5,8],[0,4,8],[2,4,6]];
+  return w.some(l => State.gameBoard[l[0]] === p && State.gameBoard[l[1]] === p && State.gameBoard[l[2]] === p);
+};
+
+const gameMsg = (t) => {
+  const el = document.getElementById('gameStatus');
+  if (el) el.textContent = t;
+};
+
+document.getElementById('btnNotepad').onclick = () => openModal('notepadModal');
+document.getElementById('notepad').addEventListener('input', (e) => {
+  lsSet('portal_notepad', e.target.value);
+});
+document.getElementById('btnCopyNote').onclick = () => {
+  copyText(document.getElementById('notepad').value, document.getElementById('btnCopyNote'));
+};
+
+document.getElementById('btnPhoto').onclick = () => {
+  if (!navigator.mediaDevices || !navigator.mediaDevices.getDisplayMedia) {
+    alert('📸 На этом устройстве фото недоступно (нужен компьютер и разрешение на показ экрана).');
+    return;
+  }
+  navigator.mediaDevices.getDisplayMedia({ video: true }).then(stream => {
+    let settled = false;
+    const kill = () => {
+      if (!settled) {
+        settled = true;
+        stream.getTracks().forEach(t => t.stop());
+      }
+    };
+    const video = document.createElement('video');
+    video.srcObject = stream;
+    video.muted = true;
+    video.onloadedmetadata = () => {
+      video.play().catch(() => {});
+      setTimeout(() => {
+        try {
+          const canvas = document.createElement('canvas');
+          canvas.width = video.videoWidth || 1280;
+          canvas.height = video.videoHeight || 720;
+          canvas.getContext('2d').drawImage(video, 0, 0);
+          settled = true;
+          stream.getTracks().forEach(t => t.stop());
+          const a = document.createElement('a');
+          a.href = canvas.toDataURL('image/png');
+          a.download = 'portal-photo-' + Date.now() + '.png';
+          a.click();
+          alert('📸 Фото сохранено!');
+        } catch (e) {
+          kill();
+          alert('Не удалось сохранить фото.');
+        }
+      }, 800);
+    };
+    setTimeout(() => {
+      if (!settled) {
+        kill();
+        alert('⏳ Экран не ответил за 3 секунды — запись остановлена.');
+      }
+    }, 3000);
+  }).catch(() => {
+    alert('Не удалось сделать фото — ты отклонил разрешение.');
+  });
+};
+
+document.getElementById('btnQR').onclick = () => {
+  openModal('qrModal');
+  const url = location.href;
+  document.getElementById('qr-url').textContent = url;
+  const canvas = document.getElementById('qr-canvas');
+  const ctx = canvas.getContext('2d');
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+  
+  if (typeof QRCode !== 'undefined' && typeof QRCode.toCanvas === 'function') {
+    QRCode.toCanvas(canvas, url, { width: 200 }, (err) => {
+      if (err) document.getElementById('qr-url').textContent = 'QR не сгенерировался, скопируй ссылку выше';
+    });
+  } else {
+    document.getElementById('qr-url').textContent = 'QR-библиотека не загрузилась (нет интернета). Скопируй ссылку выше.';
+  }
+};
+
+document.getElementById('btnTimer').onclick = () => openModal('timerModal');
+document.getElementById('btnStartTimer').onclick = () => {
+  const min = parseInt(document.getElementById('timerMinutes').value, 10);
+  if (!min || min < 1 || min > 180) {
+    alert('Введи от 1 до 180 минут');
+    return;
+  }
+  clearTimeout(State.sessionTimeout);
+  document.getElementById('timerStatus').textContent = '⏱ Выход через ' + min + ' мин';
+  State.sessionTimeout = setTimeout(() => {
+    const statusEl = document.getElementById('timerStatus');
+    if (statusEl) statusEl.textContent = '⏰ Время вышло! Закрываю...';
+    setTimeout(() => {
+      document.getElementById('btnLeave').click();
+    }, 2000);
+  }, min * 60000);
+  closeModal('timerModal');
+};
+
+document.getElementById('btnTheme').onclick = () => {
+  document.documentElement.classList.toggle('light');
+  lsSet('portal_theme', document.documentElement.classList.contains('light') ? 'light' : 'dark');
+  syncDoorBackground();
+};
+
+document.getElementById('btnCopy').onclick = () => copyText(location.href, document.getElementById('btnCopy'));
+
+const copyText = (text, btn) => {
+  const done = () => {
+    if (btn) {
+      const old = btn.textContent;
+      btn.textContent = '✓ Готово';
+      setTimeout(() => btn.textContent = old, 1500);
+    }
+  };
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(text).then(done).catch(() => { legacyCopy(text); done(); });
+  } else {
+    legacyCopy(text);
+    done();
+  }
+};
+
+const legacyCopy = (text) => {
+  const t = document.createElement('textarea');
+  t.value = text;
+  t.style.position = 'fixed';
+  t.style.left = '-9999px';
+  document.body.appendChild(t);
+  t.select();
+  try { document.execCommand('copy'); } catch (e) { prompt('Скопируй вручную:', text); }
+  document.body.removeChild(t);
+};
+
+// ИСПРАВЛЕНИЕ B: Esc работает всегда, не только после входа
+document.addEventListener('keydown', (e) => {
+  if (e.key !== 'Escape') return;
+  if (document.fullscreenElement) return;
+  const open = document.querySelector('.modal.show');
+  if (open) { open.classList.remove('show'); return; }
+  if (State.api && confirm('Выйти из портала?')) document.getElementById('btnLeave').click();
+});
+
+document.getElementById('btnLeave').onclick = () => {
+  // ИСПРАВЛЕНИЕ A: помечаем, что выход инициирован пользователем
+  State.userLeaving = true;
+  if (State.api) {
+    try { State.api.executeCommand('hangup'); } catch (e) {}
+    try { State.api.dispose(); } catch (e) {}
+    State.api = null;
+  }
+  State.audioBusy = false;
+  State.entering = false;
+  clearInterval(State.timerInterval);
+  clearTimeout(State.sessionTimeout);
+  clearTimeout(State.gameTimeout);
+  stopSound();
+  location.reload();
+};
+
+const openModal = (id) => { document.getElementById(id).classList.add('show'); };
+const closeModal = (id) => { document.getElementById(id).classList.remove('show'); };
+
+const bindModals = () => {
+  document.querySelectorAll('.modal').forEach(m => {
+    m.addEventListener('click', (e) => {
+      if (e.target === m) m.classList.remove('show');
+    });
+    const x = m.querySelector('.modal-close');
+    if (x) x.onclick = () => m.classList.remove('show');
+  });
+};
+</script>
+</body>
+</html>
