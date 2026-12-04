@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>ПОРТАЛ v4.2</title>
+<title>ПОРТАЛ v4.3</title>
 <style>
   * { box-sizing: border-box; margin: 0; padding: 0; }
   html, body { height: 100%; background: #000; color: #0ff; font-family: system-ui, sans-serif; overflow: hidden; }
@@ -21,55 +21,270 @@
   html.light .color-option.selected { border-color: #067a8a; }
   html.light .cell-pick.selected, html.light .cell-pick.active { border-color: #067a8a; background: rgba(0,170,255,0.15); }
 
-  #door { position: fixed; inset: 0; display: flex; align-items: center; justify-content: center; flex-direction: column; gap: 18px; padding: 20px; background: radial-gradient(circle at center, #001a1a 0%, #000 70%); transition: background 0.5s; }
-  #fx { position: fixed; inset: 0; pointer-events: none; z-index: 50; }
-  #ring { position: relative; width: min(75vmin, 500px); height: min(75vmin, 500px); border-radius: 50%;
+  /* ИСПРАВЛЕНИЕ: Видео на самом нижнем слое */
+  #meet { 
+    position: fixed; 
+    inset: 0; 
+    display: none; 
+    flex-direction: column; 
+    z-index: 0 !important;
+  }
+  
+  /* Принудительно опускаем iframe Jitsi */
+  #meet iframe { 
+    position: absolute !important;
+    top: 0 !important;
+    left: 0 !important;
+    width: 100% !important;
+    height: 100% !important;
+    border: 0 !important;
+    z-index: 0 !important;
+    pointer-events: auto;
+  }
+
+  #door { 
+    position: fixed; 
+    inset: 0; 
+    display: flex; 
+    align-items: center; 
+    justify-content: center; 
+    flex-direction: column; 
+    gap: 18px; 
+    padding: 20px; 
+    background: radial-gradient(circle at center, #001a1a 0%, #000 70%); 
+    transition: background 0.5s;
+    z-index: 10 !important;
+  }
+  
+  #fx { position: fixed; inset: 0; pointer-events: none; z-index: 50 !important; }
+  
+  #ring { 
+    position: relative; 
+    width: min(75vmin, 500px); 
+    height: min(75vmin, 500px); 
+    border-radius: 50%;
     border: 6px solid transparent;
     background: linear-gradient(#000, #000) padding-box, linear-gradient(135deg, var(--ring-color1, #00ffff), var(--ring-color2, #00ffaa), var(--ring-color3, #00aaff), var(--ring-color1, #00ffff)) border-box;
     box-shadow: 0 0 80px var(--ring-glow, rgba(0,255,255,0.4)), inset 0 0 80px var(--ring-glow, rgba(0,255,255,0.2));
-    display: flex; align-items: center; justify-content: center;
-    animation: pulse 3s ease-in-out infinite; }
-  @keyframes pulse { 0%,100% { box-shadow: 0 0 80px var(--ring-glow, rgba(0,255,255,0.4)), inset 0 0 80px var(--ring-glow, rgba(0,255,255,0.2)); } 50% { box-shadow: 0 0 120px var(--ring-glow, rgba(0,255,255,0.7)), inset 0 0 100px var(--ring-glow, rgba(0,255,255,0.3)); } }
-  .particle { position: absolute; left: 50%; top: 50%; width: 5px; height: 5px; background: var(--ring-color1, #00ffff); border-radius: 50%; animation: fly 1s ease-out forwards; }
-  @keyframes fly { 0% { transform: translate(-50%,-50%); opacity: 1; } 100% { transform: translate(calc(-50% + var(--tx)), calc(-50% + var(--ty))); opacity: 0; } }
+    display: flex; 
+    align-items: center; 
+    justify-content: center;
+    animation: pulse 3s ease-in-out infinite; 
+  }
+  
+  @keyframes pulse { 
+    0%,100% { box-shadow: 0 0 80px var(--ring-glow, rgba(0,255,255,0.4)), inset 0 0 80px var(--ring-glow, rgba(0,255,255,0.2)); } 
+    50% { box-shadow: 0 0 120px var(--ring-glow, rgba(0,255,255,0.7)), inset 0 0 100px var(--ring-glow, rgba(0,255,255,0.3)); } 
+  }
+  
+  .particle { 
+    position: absolute; 
+    left: 50%; 
+    top: 50%; 
+    width: 5px; 
+    height: 5px; 
+    background: var(--ring-color1, #00ffff); 
+    border-radius: 50%; 
+    animation: fly 1s ease-out forwards; 
+  }
+  
+  @keyframes fly { 
+    0% { transform: translate(-50%,-50%); opacity: 1; } 
+    100% { transform: translate(calc(-50% + var(--tx)), calc(-50% + var(--ty))); opacity: 0; } 
+  }
+  
   h1 { font-size: clamp(26px, 6vw, 44px); letter-spacing: 4px; text-shadow: 0 0 20px var(--ring-color1, #00ffff); }
   .subtitle { font-size: 13px; opacity: 0.75; text-align: center; max-width: 320px; }
-  input { padding: 14px; font-size: 16px; border-radius: 10px; border: 2px solid var(--ring-color1, #00ffff); background: rgba(0,20,20,0.8); color: var(--ring-color1, #00ffff); text-align: center; width: 100%; max-width: 300px; }
-  button { background: linear-gradient(135deg, var(--ring-color1, #00ffff), var(--ring-color3, #00aaff)); color: #000; border: 0; padding: 14px 32px; font-size: 16px; border-radius: 30px; font-weight: 700; cursor: pointer; }
+  
+  input { 
+    padding: 14px; 
+    font-size: 16px; 
+    border-radius: 10px; 
+    border: 2px solid var(--ring-color1, #00ffff); 
+    background: rgba(0,20,20,0.8); 
+    color: var(--ring-color1, #00ffff); 
+    text-align: center; 
+    width: 100%; 
+    max-width: 300px; 
+  }
+  
+  button { 
+    background: linear-gradient(135deg, var(--ring-color1, #00ffff), var(--ring-color3, #00aaff)); 
+    color: #000; 
+    border: 0; 
+    padding: 14px 32px; 
+    font-size: 16px; 
+    border-radius: 30px; 
+    font-weight: 700; 
+    cursor: pointer; 
+  }
+  
   button:hover { transform: scale(1.04); }
-  .modal-close { position: absolute; top: 10px; right: 12px; padding: 0; width: 36px; height: 36px; line-height: 36px; text-align: center; background: none; border: none; color: var(--ring-color1, #00ffff); font-size: 24px; cursor: pointer; }
-  .btn-small { padding: 9px 14px; font-size: 12px; background: rgba(0,255,255,0.15); color: var(--ring-color1, #00ffff); border: 1px solid var(--ring-color1, #00ffff); border-radius: 20px; }
+  
+  .modal-close { 
+    position: absolute; 
+    top: 10px; 
+    right: 12px; 
+    padding: 0; 
+    width: 36px; 
+    height: 36px; 
+    line-height: 36px; 
+    text-align: center; 
+    background: none; 
+    border: none; 
+    color: var(--ring-color1, #00ffff); 
+    font-size: 24px; 
+    cursor: pointer; 
+  }
+  
+  .btn-small { 
+    padding: 9px 14px; 
+    font-size: 12px; 
+    background: rgba(0,255,255,0.15); 
+    color: var(--ring-color1, #00ffff); 
+    border: 1px solid var(--ring-color1, #00ffff); 
+    border-radius: 20px;
+    pointer-events: auto !important; /* Кнопки всегда кликабельны */
+  }
+  
   .btn-small.active { background: var(--ring-color1, #00ffff); color: #000; }
-  #meet { position: fixed; inset: 0; display: none; flex-direction: column; }
-  #meet iframe { flex: 1; width: 100%; border: 0; }
-  #controls { position: fixed; bottom: 0; left: 0; right: 0; background: rgba(0,0,0,0.92); padding: 10px; display: none; flex-wrap: wrap; gap: 6px; justify-content: center; z-index: 10; border-top: 1px solid var(--ring-color1, #00ffff); max-height: 38vh; overflow-y: auto; }
-  #stats { position: fixed; top: 10px; left: 10px; background: rgba(0,0,0,0.8); padding: 10px 14px; border-radius: 10px; border: 1px solid var(--ring-color1, #00ffff); font-size: 12px; z-index: 10; display: none; }
+  
+  /* ИСПРАВЛЕНИЕ: Статистика и кнопки поверх видео */
+  #stats { 
+    position: fixed; 
+    top: 10px; 
+    left: 10px; 
+    background: rgba(0,0,0,0.8); 
+    padding: 10px 14px; 
+    border-radius: 10px; 
+    border: 1px solid var(--ring-color1, #00ffff); 
+    font-size: 12px; 
+    z-index: 20 !important;
+    display: none;
+    pointer-events: auto !important;
+  }
+  
   #stats div { margin: 2px 0; }
-  .hug-overlay { position: fixed; inset: 0; background: radial-gradient(circle, rgba(255,100,200,0.6) 0%, transparent 70%); pointer-events: none; opacity: 0; transition: opacity 0.5s; z-index: 5; }
+  
+  .hug-overlay { 
+    position: fixed; 
+    inset: 0; 
+    background: radial-gradient(circle, rgba(255,100,200,0.6) 0%, transparent 70%); 
+    pointer-events: none; 
+    opacity: 0; 
+    transition: opacity 0.5s; 
+    z-index: 30 !important;
+  }
+  
   .hug-overlay.show { opacity: 1; }
-  .share-link { font-size: 12px; opacity: 0.85; text-align: center; max-width: 92%; background: rgba(0,255,255,0.1); padding: 8px; border-radius: 6px; word-break: break-all; }
-  .modal { position: fixed; inset: 0; background: rgba(0,0,0,0.85); display: none; align-items: center; justify-content: center; z-index: 100; padding: 16px; }
+  
+  .share-link { 
+    font-size: 12px; 
+    opacity: 0.85; 
+    text-align: center; 
+    max-width: 92%; 
+    background: rgba(0,255,255,0.1); 
+    padding: 8px; 
+    border-radius: 6px; 
+    word-break: break-all; 
+  }
+  
+  .modal { 
+    position: fixed; 
+    inset: 0; 
+    background: rgba(0,0,0,0.85); 
+    display: none; 
+    align-items: center; 
+    justify-content: center; 
+    z-index: 100 !important;
+    padding: 16px; 
+  }
+  
   .modal.show { display: flex; }
-  .modal-content { background: #001a1a; border: 2px solid var(--ring-color1, #00ffff); border-radius: 15px; padding: 18px; max-width: 460px; width: 100%; max-height: 82vh; overflow-y: auto; position: relative; }
+  
+  .modal-content { 
+    background: #001a1a; 
+    border: 2px solid var(--ring-color1, #00ffff); 
+    border-radius: 15px; 
+    padding: 18px; 
+    max-width: 460px; 
+    width: 100%; 
+    max-height: 82vh; 
+    overflow-y: auto; 
+    position: relative; 
+  }
+  
   .modal h2 { margin-bottom: 12px; font-size: 18px; }
+  
   .color-picker { display: flex; gap: 12px; justify-content: center; margin: 14px 0; }
   .color-option { width: 42px; height: 42px; border-radius: 50%; cursor: pointer; border: 3px solid transparent; }
   .color-option.selected { border-color: #fff; }
+  
   .grid { display: grid; grid-template-columns: repeat(6, 1fr); gap: 8px; margin: 12px 0; }
   .grid.two { grid-template-columns: repeat(2, 1fr); }
-  .cell-pick { font-size: 26px; cursor: pointer; padding: 8px; text-align: center; border-radius: 10px; border: 2px solid transparent; }
+  
+  .cell-pick { 
+    font-size: 26px; 
+    cursor: pointer; 
+    padding: 8px; 
+    text-align: center; 
+    border-radius: 10px; 
+    border: 2px solid transparent; 
+  }
+  
   .cell-pick:hover { background: rgba(0,255,255,0.15); }
   .cell-pick.selected, .cell-pick.active { border-color: var(--ring-color1, #00ffff); background: rgba(0,255,255,0.2); }
+  
   .tic-tac-toe { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; max-width: 260px; margin: 12px auto; }
-  .tic-tac-toe div { aspect-ratio: 1; background: rgba(0,255,255,0.1); border: 2px solid var(--ring-color1, #00ffff); display: flex; align-items: center; justify-content: center; font-size: 30px; cursor: pointer; border-radius: 6px; }
-  .notepad { width: 100%; min-height: 180px; background: rgba(0,20,20,0.5); border: 1px solid var(--ring-color1, #00ffff); border-radius: 10px; padding: 10px; color: var(--ring-color1, #00ffff); font-size: 14px; resize: vertical; }
+  .tic-tac-toe div { 
+    aspect-ratio: 1; 
+    background: rgba(0,255,255,0.1); 
+    border: 2px solid var(--ring-color1, #00ffff); 
+    display: flex; 
+    align-items: center; 
+    justify-content: center; 
+    font-size: 30px; 
+    cursor: pointer; 
+    border-radius: 6px; 
+  }
+  
+  .notepad { 
+    width: 100%; 
+    min-height: 180px; 
+    background: rgba(0,20,20,0.5); 
+    border: 1px solid var(--ring-color1, #00ffff); 
+    border-radius: 10px; 
+    padding: 10px; 
+    color: var(--ring-color1, #00ffff); 
+    font-size: 14px; 
+    resize: vertical; 
+  }
+  
+  /* ИСПРАВЛЕНИЕ: Кнопки управления поверх видео */
+  #controls { 
+    position: fixed; 
+    bottom: 0; 
+    left: 0; 
+    right: 0; 
+    background: rgba(0,0,0,0.92); 
+    padding: 10px; 
+    display: none; 
+    flex-wrap: wrap; 
+    gap: 6px; 
+    justify-content: center; 
+    z-index: 20 !important;
+    border-top: 1px solid var(--ring-color1, #00ffff); 
+    max-height: 38vh; 
+    overflow-y: auto;
+    pointer-events: auto !important;
+  }
 </style>
 </head>
 <body>
 
 <div id="fx"></div>
 <div id="door">
-  <h1>ПОРТАЛ 4.2</h1>
+  <h1>ПОРТАЛ 4.3</h1>
   <p class="subtitle">Мост между двумя точками пространства</p>
   <input id="room" placeholder="Имя комнаты (латиницей)">
   <div id="ring"><button id="go">ВОЙТИ</button></div>
@@ -362,6 +577,16 @@ document.getElementById('go').onclick = () => {
       parentNode: document.getElementById('meet'),
       width: '100%',
       height: '100%',
+      // ИСПРАВЛЕНИЕ: явные стили iframe
+      iframeStyle: {
+        position: 'absolute',
+        top: '0',
+        left: '0',
+        width: '100%',
+        height: '100%',
+        zIndex: '0',
+        border: '0'
+      },
       userInfo: { displayName: lsGet('portal_avatar') || 'Portal' },
       configOverwrite: {
         startWithAudioMuted: false,
@@ -370,7 +595,8 @@ document.getElementById('go').onclick = () => {
         disableDeepLinking: true,
         toolbarButtons: [],
         hideConferenceSubject: true,
-        hideConferenceTimer: true
+        hideConferenceTimer: true,
+        notifications: []
       },
       interfaceConfigOverwrite: {
         SHOW_JITSI_WATERMARK: false,
@@ -382,7 +608,6 @@ document.getElementById('go').onclick = () => {
       }
     });
 
-    // ИСПРАВЛЕНИЕ A: не пугать пользователя, если он сам вышел
     State.api.addEventListener('videoConferenceLeft', () => {
       if (State.userLeaving) return;
       alert('📡 Связь потеряна. Проверь интернет и обнови страницу.');
@@ -785,7 +1010,6 @@ const legacyCopy = (text) => {
   document.body.removeChild(t);
 };
 
-// ИСПРАВЛЕНИЕ B: Esc работает всегда, не только после входа
 document.addEventListener('keydown', (e) => {
   if (e.key !== 'Escape') return;
   if (document.fullscreenElement) return;
@@ -795,7 +1019,6 @@ document.addEventListener('keydown', (e) => {
 });
 
 document.getElementById('btnLeave').onclick = () => {
-  // ИСПРАВЛЕНИЕ A: помечаем, что выход инициирован пользователем
   State.userLeaving = true;
   if (State.api) {
     try { State.api.executeCommand('hangup'); } catch (e) {}
