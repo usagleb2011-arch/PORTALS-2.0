@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>ПОРТАЛ v4.3</title>
+<title>ПОРТАЛ v4.4</title>
 <style>
   * { box-sizing: border-box; margin: 0; padding: 0; }
   html, body { height: 100%; background: #000; color: #0ff; font-family: system-ui, sans-serif; overflow: hidden; }
@@ -20,27 +20,6 @@
   html.light .modal-close { color: #067a8a; }
   html.light .color-option.selected { border-color: #067a8a; }
   html.light .cell-pick.selected, html.light .cell-pick.active { border-color: #067a8a; background: rgba(0,170,255,0.15); }
-
-  /* ИСПРАВЛЕНИЕ: Видео на самом нижнем слое */
-  #meet { 
-    position: fixed; 
-    inset: 0; 
-    display: none; 
-    flex-direction: column; 
-    z-index: 0 !important;
-  }
-  
-  /* Принудительно опускаем iframe Jitsi */
-  #meet iframe { 
-    position: absolute !important;
-    top: 0 !important;
-    left: 0 !important;
-    width: 100% !important;
-    height: 100% !important;
-    border: 0 !important;
-    z-index: 0 !important;
-    pointer-events: auto;
-  }
 
   #door { 
     position: fixed; 
@@ -144,12 +123,28 @@
     color: var(--ring-color1, #00ffff); 
     border: 1px solid var(--ring-color1, #00ffff); 
     border-radius: 20px;
-    pointer-events: auto !important; /* Кнопки всегда кликабельны */
+    pointer-events: auto !important;
   }
   
   .btn-small.active { background: var(--ring-color1, #00ffff); color: #000; }
   
-  /* ИСПРАВЛЕНИЕ: Статистика и кнопки поверх видео */
+  #meet { 
+    position: fixed; 
+    inset: 0; 
+    display: none; 
+    z-index: 0 !important;
+  }
+  
+  #meet iframe { 
+    position: absolute !important;
+    top: 0 !important;
+    left: 0 !important;
+    width: 100% !important;
+    height: 100% !important;
+    border: 0 !important;
+    z-index: 0 !important;
+  }
+
   #stats { 
     position: fixed; 
     top: 10px; 
@@ -260,7 +255,6 @@
     resize: vertical; 
   }
   
-  /* ИСПРАВЛЕНИЕ: Кнопки управления поверх видео */
   #controls { 
     position: fixed; 
     bottom: 0; 
@@ -284,7 +278,7 @@
 
 <div id="fx"></div>
 <div id="door">
-  <h1>ПОРТАЛ 4.3</h1>
+  <h1>ПОРТАЛ 4.4</h1>
   <p class="subtitle">Мост между двумя точками пространства</p>
   <input id="room" placeholder="Имя комнаты (латиницей)">
   <div id="ring"><button id="go">ВОЙТИ</button></div>
@@ -559,7 +553,7 @@ document.getElementById('go').onclick = () => {
   beep(523, 784, 0.4, 0.25);
 
   document.getElementById('door').style.display = 'none';
-  document.getElementById('meet').style.display = 'flex';
+  document.getElementById('meet').style.display = 'block';
   document.getElementById('stats').style.display = 'block';
   document.getElementById('controls').style.display = 'flex';
 
@@ -577,7 +571,6 @@ document.getElementById('go').onclick = () => {
       parentNode: document.getElementById('meet'),
       width: '100%',
       height: '100%',
-      // ИСПРАВЛЕНИЕ: явные стили iframe
       iframeStyle: {
         position: 'absolute',
         top: '0',
@@ -591,12 +584,17 @@ document.getElementById('go').onclick = () => {
       configOverwrite: {
         startWithAudioMuted: false,
         startWithVideoMuted: hasAvatar,
-        prejoinPageEnabled: false,
+        // ИСПРАВЛЕНИЕ: новый формат отключения prejoin
+        prejoin: {
+          enabled: false
+        },
         disableDeepLinking: true,
         toolbarButtons: [],
         hideConferenceSubject: true,
         hideConferenceTimer: true,
-        notifications: []
+        notifications: [],
+        // Скрываем предупреждение о безопасности
+        enableInsecureRoomNameWarning: false
       },
       interfaceConfigOverwrite: {
         SHOW_JITSI_WATERMARK: false,
@@ -604,7 +602,9 @@ document.getElementById('go').onclick = () => {
         SHOW_BRAND_WATERMARK: false,
         SHOW_POWERED_BY: false,
         TILE_VIEW_MAX_COLUMNS: 2,
-        DEFAULT_BACKGROUND: '#000'
+        DEFAULT_BACKGROUND: '#000',
+        // Скрываем все уведомления
+        DISABLE_JOIN_LEAVE_NOTIFICATIONS: true
       }
     });
 
@@ -1048,4 +1048,4 @@ const bindModals = () => {
 };
 </script>
 </body>
-</html>
+   </html>
